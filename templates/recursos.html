@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestión de Recursos - CECYTEM</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/cecytem.css') }}">
+</head>
+<body>
+    <header>
+        <h1>CECYTEM</h1>
+        <h2>Gestión de Recursos</h2>
+    </header>
+    <div class="form-container">
+        <img src="{{ url_for('static', filename='img/recursos.jpg') }}" alt="Logo CECYTEM" class="form-logo">
+        <form action="/recursos" method="POST" enctype="multipart/form-data">
+            <label>Nombre del recurso:</label>
+            <input type="text" name="nombre" required>
+
+            <label>Tipo de documento:</label>
+            <select name="tipo_documento" required>
+                <option value="">Seleccione...</option>
+                <option value="PDF">PDF</option>
+                <option value="Word">Word</option>
+                <option value="Excel">Excel</option>
+                <option value="Imagen">Imagen</option>
+                <option value="Otro">Otro</option>
+            </select>
+
+            <label>Docente:</label>
+            <input type="text" name="docente" required>
+
+            <label for="materia">Materia:</label>
+            <input type="text" id="materia" name="materia" required>
+
+            <label>Archivo:</label>
+            <input type="file" name="archivo" required>
+
+            <button type="submit">Subir recurso</button>
+            <a href="{{ url_for('chat') }}">Chat General</a>
+            <ul>
+            {% for usuario in usuarios %}
+            <li><a href="{{ url_for('chat', receptor_id=usuario.id) }}">{{ usuario.nombre }}</a></li>
+            {% endfor %}
+        </ul>
+
+        </form>
+        <a href="{{ url_for('menu') }}" class="back-btn">⬅ Volver al menú</a>
+    </div>
+
+    <h2>Listado de Recursos</h2>
+    <table>
+        <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Tipo</th>
+            <th>Docente</th>
+            <th>Materia</th>
+            <th>Archivo</th>
+            <th>Fecha subida</th>
+            <th>Acciones</th>
+        </tr>
+        {% for item in items %}
+        <tr>
+            <td>{{ item.id }}</td>
+            <td>{{ item.nombre }}</td>
+            <td>{{ item.tipo_documento }}</td>
+            <td>{{ item.docente }}</td>
+            <td>{{ item.materia }}</td>
+            <td><a href="{{ url_for('uploaded_file', filename=item.archivo) }}" target="_blank">Ver archivo</a></td>
+            <td>{{ item.fecha_subida }}</td>
+            <td><a href="/recursos/eliminar/{{ item.id }}" onclick="return confirm('¿Eliminar este recurso?')">Eliminar</a></td>
+        </tr>
+        {% endfor %}
+    </table>
+</body>
+</html>

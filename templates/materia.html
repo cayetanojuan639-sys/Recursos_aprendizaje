@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Gestión de Materias - CECYTEM</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/cecytem.css') }}">
+  
+
+</head>
+<body>
+  <header class="menu-header">
+    <h1>Gestión de Materias</h1>
+  </header>
+
+  <div class="form-container">
+    <h2>{{ 'Editar Materia' if edit_obj else 'Registrar Materia' }}</h2>
+
+    <form method="POST" enctype="multipart/form-data" 
+          action="{{ url_for('editar_materia', id=edit_obj.id) if edit_obj else url_for('materia') }}">
+      <label>Nombre de la materia:</label>
+      <input type="text" name="nombre" value="{{ edit_obj.nombre if edit_obj else '' }}" required>
+
+      <label>Docente responsable:</label>
+      <input type="text" name="docente" value="{{ edit_obj.docente if edit_obj else '' }}" required>
+
+      <label>Seleccionar archivo:</label>
+      <input type="file" name="archivo">
+
+      <button type="submit">{{ 'Actualizar' if edit_obj else 'Guardar Registro' }}</button>
+    </form>
+
+    <a href="{{ url_for('menu') }}" class="volver">← Volver al menú</a>
+  </div>
+
+  <section class="lista">
+    <h2>Listado de Materias</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Nombre</th>
+          <th>Docente</th>
+          <th>Archivo</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in items %}
+        <tr>
+          <td>{{ m.id }}</td>
+          <td>{{ m.nombre }}</td>
+          <td>{{ m.docente }}</td>
+          <td>
+            {% if m.archivo %}
+              <a href="{{ url_for('uploaded_file', filename=m.archivo) }}" target="_blank">Ver archivo</a>
+            {% else %}
+              Sin archivo
+            {% endif %}
+          </td>
+          <td>
+            <a href="{{ url_for('editar_materia', id=m.id) }}" class="btn-edit">Editar</a>
+            <a href="{{ url_for('eliminar_materia', id=m.id) }}" class="btn-delete"
+               onclick="return confirm('¿Deseas eliminar esta materia?')">Eliminar</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+</body>
+</html>

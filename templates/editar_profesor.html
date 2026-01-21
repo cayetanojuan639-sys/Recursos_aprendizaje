@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Editar Profesor</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/cecytem.css') }}">
+</head>
+<body class="bg-light p-5">
+
+  <div class="container mt-5">
+    <div class="card shadow-sm">
+      <div class="card-header bg-primary text-white">
+        <h3 class="mb-0">Editar Profesor</h3>
+      </div>
+
+      <div class="card-body">
+        <form id="formEditarProfesor">
+
+          <div class="mb-3">
+            <label for="nombre" class="form-label">Nombre</label>
+            <input type="text" id="nombre" name="nombre" class="form-control" value="Juan" required>
+          </div>
+
+          <div class="mb-3">
+            <label for="apellido" class="form-label">Apellido</label>
+            <input type="text" id="apellido" name="apellido" class="form-control" value="Pérez" required>
+          </div>
+
+          <div class="mb-3">
+            <label for="correo" class="form-label">Correo</label>
+            <input type="email" id="correo" name="correo" class="form-control" value="juan.perez@example.com" required>
+          </div>
+
+          <div class="mb-3">
+            <label for="especialidad" class="form-label">Especialidad</label>
+            <input type="text" id="especialidad" name="especialidad" class="form-control" value="Matemáticas" required>
+          </div>
+          <div class="mb-3">
+            <label for="contrasena" class="form-label">contrasena</label>
+            <input type="text" id="contrasena" name="contrasena" class="form-control" value="Matemáticas" required>
+          </div>
+
+          <div class="d-flex justify-content-between">
+            <button type="submit" class="btn btn-success">Guardar Cambios</button>
+            <a href="profesor.html" class="btn btn-secondary">Cancelar</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

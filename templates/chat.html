@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Chat Privado</title>
+ <link rel="stylesheet" href="{{ url_for('static', filename='css/cecytem.css') }}">
+</head>
+<body>
+
+  <h2>💬 Chat Privado</h2>
+
+  <div class="messages">
+    {% if mensajes %}
+      {% for m in mensajes %}
+        <div class="msg">
+          <strong>{{ m.emisor }}</strong>:
+          {% if m.tipo == 'archivo' and m.contenido_url %}
+            📎 <a href="{{ m.contenido_url }}" target="_blank">Ver archivo</a>
+          {% else %}
+            {{ m.contenido }}
+          {% endif %}
+          <div class="meta">{{ m.fecha_str }}</div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <p>No hay mensajes aún.</p>
+    {% endif %}
+  </div>
+
+  <form method="POST" action="{{ url_for('enviar_privado') }}" enctype="multipart/form-data">
+    <input type="hidden" name="receptor_id" value="{{ receptor_id }}">
+    <input type="text" name="contenido" placeholder="Escribe tu mensaje..." required>
+    <input type="file" name="archivo">
+    <button type="submit">Enviar</button>
+  </form>
+
+</body>
+</html>

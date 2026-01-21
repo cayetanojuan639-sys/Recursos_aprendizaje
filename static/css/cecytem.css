@@ -1,0 +1,377 @@
+/* =====================================================
+   VARIABLES
+===================================================== */
+:root {
+  --verde-oscuro: #1B5E20;
+  --verde: #2E7D32;
+  --verde-claro: #A5D6A7;
+  --verde-suave: #E8F5E9;
+  --beige: #F4F9F4;
+  --blanco: #ffffff;
+  --texto: #1b1b1b;
+  --sombra: rgba(0,0,0,0.15);
+}
+
+/* =====================================================
+   RESET Y BASE
+===================================================== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Poppins', sans-serif;
+  background-color: var(--beige);
+  color: var(--texto);
+  line-height: 1.6;
+}
+
+/* =====================================================
+   ANIMACIONES
+===================================================== */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* =====================================================
+   HEADER
+===================================================== */
+.menu-header,
+.form-header {
+  background: linear-gradient(90deg, var(--verde-oscuro), var(--verde));
+  color: var(--blanco);
+  text-align: center;
+  padding: 20px 10px;
+  box-shadow: 0 4px 12px var(--sombra);
+}
+
+.menu-header h1,
+.form-header h1 {
+  font-size: 1.8rem;
+  font-weight: 700;
+}
+
+.menu-header p {
+  font-size: 1rem;
+  opacity: 0.9;
+}
+
+.menu-logo,
+.form-logo {
+  width: 100px;
+  margin-bottom: 10px;
+  filter: drop-shadow(0 0 6px rgba(255,255,255,0.6));
+}
+
+/* =====================================================
+   CONTENEDORES
+===================================================== */
+.menu-container,
+.form-container {
+  max-width: 1100px;
+  margin: 50px auto;
+  padding: 0 20px;
+  animation: fadeUp 0.8s ease;
+}
+
+/* =====================================================
+   GRID MENÚ
+===================================================== */
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 35px;
+}
+
+/* =====================================================
+   TARJETAS
+===================================================== */
+.menu-item {
+  background: var(--blanco);
+  border: 2px solid var(--verde-claro);
+  border-radius: 20px;
+  text-decoration: none;
+  color: var(--texto);
+  padding: 25px 15px;
+  text-align: center;
+  box-shadow: 0 8px 20px var(--sombra);
+  transition: all 0.4s ease;
+  animation: fadeUp 0.8s ease;
+}
+
+.menu-item img {
+  width: 110px;
+  height: 110px;
+  object-fit: contain;
+  margin-bottom: 15px;
+  border-radius: 50%;
+  border: 4px solid var(--verde);
+  background-color: var(--verde-suave);
+  padding: 10px;
+}
+
+.menu-item h2 {
+  color: var(--verde-oscuro);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.menu-item:hover {
+  background-color: var(--verde-suave);
+  transform: translateY(-10px) scale(1.07);
+  border-color: var(--verde);
+  box-shadow: 0 15px 30px rgba(46,125,50,0.35);
+}
+
+/* =====================================================
+   FORMULARIOS
+===================================================== */
+.form-container {
+  display: flex;
+  justify-content: center;
+}
+
+.form-card {
+  background: var(--blanco);
+  border: 2px solid var(--verde-claro);
+  border-radius: 20px;
+  padding: 30px;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: 0 10px 25px var(--sombra);
+  animation: fadeUp 0.8s ease;
+}
+
+.form-image,
+.form-icon {
+  width: 80px;
+  margin-bottom: 15px;
+  border-radius: 50%;
+  border: 3px solid var(--verde);
+  background: var(--verde-suave);
+  padding: 5px;
+}
+
+/* =====================================================
+   INPUTS
+===================================================== */
+label {
+  display: block;
+  margin-top: 10px;
+  font-weight: 600;
+  color: var(--verde);
+}
+
+input,
+textarea,
+select {
+  width: 100%;
+  padding: 10px;
+  margin-top: 5px;
+  border-radius: 10px;
+  border: 1.5px solid var(--verde-claro);
+  background: #F9FFF9;
+  font-size: 14px;
+  transition: all 0.3s ease;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  outline: none;
+  border-color: var(--verde);
+  background: var(--blanco);
+  box-shadow: 0 0 6px rgba(46,125,50,0.5);
+  transform: scale(1.02);
+}
+
+/* =====================================================
+   BOTONES
+===================================================== */
+button,
+.btn-guardar {
+  background: var(--verde);
+  color: var(--blanco);
+  padding: 12px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 700;
+  margin-top: 15px;
+  width: 100%;
+  transition: all 0.3s ease;
+  box-shadow: 0 6px 14px rgba(46,125,50,0.35);
+}
+
+button:hover,
+.btn-guardar:hover {
+  background: var(--verde-oscuro);
+  transform: translateY(-2px);
+}
+
+/* =====================================================
+   LINKS
+===================================================== */
+a,
+.volver,
+.btn-regresar {
+  color: var(--verde);
+  text-decoration: none;
+  font-weight: 600;
+  position: relative;
+}
+
+a::after,
+.volver::after,
+.btn-regresar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -3px;
+  width: 0;
+  height: 2px;
+  background-color: var(--verde);
+  transition: width 0.3s ease;
+}
+
+a:hover::after,
+.volver:hover::after,
+.btn-regresar:hover::after {
+  width: 100%;
+}
+
+/* =====================================================
+   CHAT
+===================================================== */
+.chat-box {
+  background: var(--verde-suave);
+  border: 2px solid var(--verde-claro);
+  border-radius: 15px;
+  padding: 15px;
+  height: 350px;
+  display: flex;
+  flex-direction: column;
+}
+
+.chat-messages {
+  flex-grow: 1;
+  overflow-y: auto;
+  padding: 10px;
+  background: var(--blanco);
+  border-radius: 10px;
+  margin-bottom: 10px;
+}
+
+.mensaje-profesor {
+  background: var(--verde);
+  color: var(--blanco);
+  padding: 8px 12px;
+  border-radius: 12px;
+  margin-bottom: 8px;
+  max-width: 75%;
+  animation: fadeUp 0.4s ease;
+}
+
+/* =====================================================
+   TABLAS
+===================================================== */
+table {
+  width: 100%;
+  margin: 30px auto;
+  border-collapse: collapse;
+  background: var(--blanco);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 8px 20px var(--sombra);
+}
+
+th,
+td {
+  padding: 12px;
+  text-align: center;
+  border: 1px solid var(--verde-claro);
+}
+
+th {
+  background: var(--verde-oscuro);
+  color: var(--blanco);
+}
+
+tr:nth-child(even) {
+  background: var(--verde-suave);
+}
+
+tr:hover {
+  background: #C8E6C9;
+}
+
+/* =====================================================
+   FOOTER
+===================================================== */
+.menu-footer {
+  background: var(--verde-oscuro);
+  color: #eee;
+  text-align: center;
+  padding: 15px;
+  margin-top: 40px;
+}
+
+/* =====================================================
+   RESPONSIVE
+===================================================== */
+@media (max-width: 768px) {
+
+  .menu-logo {
+    width: 80px;
+  }
+
+  .menu-header h1 {
+    font-size: 1.4rem;
+  }
+
+  .menu-grid {
+    gap: 25px;
+  }
+
+  .chat-box {
+    height: 300px;
+  }
+
+  /* TABLAS RESPONSIVAS */
+  table,
+  thead,
+  tbody,
+  th,
+  td,
+  tr {
+    display: block;
+  }
+
+  thead {
+    display: none;
+  }
+
+  tr {
+    margin-bottom: 15px;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px var(--sombra);
+  }
+
+  td {
+    text-align: right;
+    padding-left: 50%;
+    position: relative;
+  }
+
+  td::before {
+    content: attr(data-label);
+    position: absolute;
+    left: 15px;
+    font-weight: bold;
+    color: var(--verde);
+    text-align: left;
+  }
+}

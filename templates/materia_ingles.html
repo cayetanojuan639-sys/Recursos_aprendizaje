@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Ingles</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/cecytem.css') }}">
+  <style> /* same styles as other materia pages */ .container{max-width:1100px;margin:20px auto;display:flex;gap:16px} .left{flex:1;background:#fff;padding:12px;border-radius:8px;border:1px solid #eee} .right{width:360px;background:#fff;padding:12px;border-radius:8px;border:1px solid #eee;height:600px;overflow:auto} .rec-item{padding:8px;border-bottom:1px solid #f0f0f0} .chat-msg{margin-bottom:10px;padding:8px;border-radius:6px;background:#f7f7f7} .btn{padding:6px 10px;background:#1976D2;color:#fff;border-radius:6px;text-decoration:none;display:inline-block} .mic-btn{cursor:pointer;margin-left:6px} </style>
+</head>
+<body>
+  <div style="max-width:1100px;margin:20px auto;">
+    <h2>Ingles</h2>
+    <div style="margin-bottom:10px;"><a href="{{ url_for('dashboard') }}">Volver al dashboard</a></div>
+    <div class="container">
+      <div class="left">
+        <h3>Recursos</h3>
+        {% if recursos %}
+          {% for r in recursos %}
+            <div class="rec-item">
+              <strong>{{ r.nombre }}</strong> <small>({{ r.tipo_documento }})</small><br>
+              <small>Docente: {{ r.docente or '—' }} | {{ r.created_at }}</small><br>
+              <a class="btn" style="background:#4caf50" href="{{ url_for('descargar_recurso', id=r.id) }}">Descargar</a>
+            </div>
+          {% endfor %}
+        {% else %}
+          <p>No hay recursos para Ingles aún.</p>
+        {% endif %}
+        {% if can_upload %}
+          <hr><h4>Subir recurso</h4>
+          <form method="post" enctype="multipart/form-data" action="{{ url_for('materia_subject', slug='Ingles') }}">
+            <input type="text" name="nombre" required> <button type="button" class="mic-btn" onclick="startDictationForInput(this.previousElementSibling)">🎤</button><br><br>
+            <input type="file" name="archivo" required><br><br>
+            <input type="text" name="tipo" value="Documento"><br><br>
+            <button class="btn" type="submit">Subir</button>
+          </form>
+        {% endif %}
+      </div>
+      <div class="right">
+        <h3>Chat de Ingles</h3>
+        <div id="chatBox">{% for m in mensajes %}<div class="chat-msg"><strong>{{ m.quien }}</strong><div>{{ m.mensaje }}</div><small>{{ m.created_at }}</small></div>{% endfor %}</div>
+        <hr>
+        <form action="{{ url_for('materia_post_chat', slug='Ingles') }}" method="post">
+          <textarea name="mensaje" rows="3" style="width:100%;" placeholder="Escribe tu mensaje"></textarea><br>
+          <button type="submit" class="btn">Enviar</button>
+          <button type="button" class="mic-btn" onclick="startDictationForTextarea(this.previousElementSibling)">🎤</button>
+        </form>
+      </div>
+    </div>
+  </div>
+<script>
+function startDictationForInput(input){ if(!input) return; if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)){ alert('No soportado'); return; } var S = window.SpeechRecognition || window.webkitSpeechRecognition; var r = new S(); r.lang='es-MX'; r.onresult=function(e){ input.value=(input.value?input.value+' ':'')+e.results[0][0].transcript; r.stop(); }; r.start(); }
+function startDictationForTextarea(el){ startDictationForInput(el); }
+</script>
+</body>
+</html>

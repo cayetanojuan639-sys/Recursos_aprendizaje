@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Crear Cuenta - CECYTEM</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/cecytem.css') }}">
+</head>
+<body>
+  <header class="form-header">
+    <img src="{{ url_for('static', filename='img/logo_cecytem.png') }}" alt="Logo CECYTEM" class="form-logo">
+    <h1>Crear Cuenta</h1>
+    <p style="margin:6px 0 0; color: #E8F5E9;">Regístrate para acceder a la plataforma</p>
+  </header>
+
+  <main class="form-container">
+    <div class="form-card">
+      <img src="{{ url_for('static', filename='img/crear_cuenta.png') }}" alt="Crear cuenta" class="form-image">
+
+      {% with messages = get_flashed_messages() %}
+        {% if messages %}
+          <div class="flash-message">{{ messages[0] }}</div>
+        {% endif %}
+      {% endwith %}
+
+      <form action="{{ url_for('crear_cuenta') }}" method="post" autocomplete="off" novalidate>
+        <label for="nombre">Nombre</label>
+        <input type="text" id="nombre" name="nombre" placeholder="Tu nombre" required autofocus>
+
+        <label for="apellidos">Apellidos</label>
+        <input type="text" id="apellidos" name="apellidos" placeholder="Tus apellidos" required>
+
+        <label for="correo">Correo electrónico</label>
+        <input type="email" id="correo" name="correo" placeholder="correo@ejemplo.com" required>
+
+        <label for="usuario">Usuario</label>
+        <input type="text" id="usuario" name="usuario" placeholder="Nombre de usuario" required>
+
+        <label for="contrasena">Contraseña</label>
+        <input type="password" id="contrasena" name="contrasena" placeholder="Contraseña segura" required minlength="6">
+
+        <label for="role">Tipo de cuenta</label>
+        <select id="role" name="role" required>
+          <!-- Los valores aquí coinciden con los roles usados en el backend -->
+          <option value="student" selected>Alumno</option>
+          <option value="profesor">Docente</option>
+          <option value="orientador">Orientador</option>
+          <option value="directivo">Directivo</option>
+        </select>
+
+        <button type="submit" class="btn-guardar">Crear Cuenta</button>
+      </form>
+
+      <a href="{{ url_for('login') }}" class="btn-regresar">⬅ Ir a Iniciar Sesión</a>
+    </div>
+  </main>
+</body>
+</html>

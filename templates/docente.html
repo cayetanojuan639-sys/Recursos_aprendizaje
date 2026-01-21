@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Profesores - CECYTEM</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/cecytem.css') }}">
+  <style>
+    .mic-btn { cursor:pointer; border:none; background:transparent; font-size:1.05rem; margin-left:6px; }
+    .mic-inline { display:inline-flex; align-items:center; gap:6px; }
+    .mic-active { color:#d32f2f; }
+  </style>
+</head>
+<body>
+  
+  <header class="form-header">
+    <div style="display:flex;align-items:center;gap:16px;justify-content:center;flex-direction:column;">
+      <img src="{{ url_for('static', filename='img/logo_cecytem.png') }}" alt="Logo CECYTEM" class="form-logo">
+      <h1>Gestión de Profesores</h1>
+    </div>
+  </header>
+
+  
+  <main class="form-container">
+    <div class="form-card">
+
+      
+      <img src="{{ url_for('static', filename='img/profesor.png') }}" alt="Docente" class="form-image">
+
+      
+      {% with messages = get_flashed_messages() %}
+        {% if messages %}
+          <div class="flash-message">{{ messages[0] }}</div>
+        {% endif %}
+      {% endwith %}
+
+      
+      {% if edit_obj %}
+        <form action="{{ url_for('editar_docente', id=edit_obj.id) }}" method="post" autocomplete="off">
+      {% else %}
+        <form action="{{ url_for('docente') }}" method="post" autocomplete="off">
+      {% endif %}
+        <label for="nombre">Nombre</label>
+        <div class="mic-inline">
+          <input type="text" id="doc_nombre" name="nombres" required value="{{ edit_obj.nombre if edit_obj else '' }}">
+          <button type="button" class="mic-btn" title="Dictar nombre" onclick="startDictation('doc_nombre')">🎤</button>
+        </div>
+
+        <label for="apellido">Apellido</label>
+        <div class="mic-inline">
+          <input type="text" id="doc_apellido" name="apellidos" required value="{{ edit_obj.apellido if edit_obj else '' }}">
+          <button type="button" class="mic-btn" title="Dictar apellidos" onclick="startDictation('doc_apellido')">🎤</button>
+        </div>
+
+        <label for="correo">Correo electrónico</label>
+        <input type="email" id="doc_correo" name="correo" placeholder="correo@ejemplo.com" required value="{{ edit_obj.correo if edit_obj else '' }}">
+
+        <label for="especialidad">Especialidad</label>
+        <input type="text" id="doc_especialidad" name="asignatura" value="{{ edit_obj.especialidad if edit_obj else '' }}">
+
+        
+        <label for="contrasena">Contraseña {% if not edit_obj %}<span style="font-weight:normal;color:#666;font-size:0.9em;">(obligatoria)</span>{% endif %}</label>
+        <input type="password" id="doc_contrasena" name="contrasena" {% if not edit_obj %}required{% endif %} placeholder="{{ 'Dejar en blanco si no se desea cambiar' if edit_obj else '' }}">
+
+        <button type="submit" class="btn-guardar">
+          {{ 'Actualizar Docente' if edit_obj else 'Registrar Docente' }}
+        </button>
+      </form>
+
+      <a href="{{ url_for('dashboard') }}" class="btn-regresar">⬅ Volver al Menú</a>
+      
+
+      
+      <h2 style="margin-top:24px;color:#2E7D32;">Listado de Profesores</h2>
+      <div style="overflow-x:auto;">
+        <table style="width:100%;margin-top:12px;">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nombre</th>
+              <th>Apellido</th>
+              <th>Correo</th>
+              <th>Especialidad</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if items %}
+              {% for it in items %}
+                <tr>
+                  <td>{{ it.id }}</td>
+                  <td>{{ it.nombre }}</td>
+                  <td>{{ it.apellido }}</td>
+                  <td>{{ it.correo }}</td>
+                  <td>{{ it.especialidad }}</td>
+                  <td>
+                    <a href="{{ url_for('editar_docente', id=it.id) }}">Editar</a>
+                    |
+                    <a href="{{ url_for('eliminar_docente', id=it.id) }}" onclick="return confirm('¿Eliminar este docente?');">Eliminar</a>
+                  </td>
+                </tr>
+              {% endfor %}
+            {% else %}
+              <tr><td colspan="7" style="text-align:center;color:#666;">No hay profesores registrados aún.</td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </main>
+
+<script>
+function startDictation(fieldId){
+  var input = document.getElementById(fieldId);
+  if(!input){ alert('Campo no encontrado'); return; }
+  if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+    alert('Reconocimiento de voz no soportado en este navegador.');
+    return;
+  }
+  var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var recognition = new SpeechRecognition();
+  recognition.lang = 'es-MX';
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+  input.classList.add('mic-active');
+  recognition.onresult = function(event) {
+    var text = event.results[0][0].transcript;
+    input.value = (input.value ? input.value + ' ' : '') + text;
+    input.focus();
+  };
+  recognition.onerror = function(event) { console.log('Speech error', event); };
+  recognition.onend = function(){ input.classList.remove('mic-active'); };
+  recognition.start();
+}
+</script>
+
+</body>
+</html>

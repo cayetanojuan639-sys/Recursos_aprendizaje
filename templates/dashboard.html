@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Dashboard — CECYTEM</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/cecytem.css') }}">
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    .dashboard-grid { max-width:1200px; margin:20px auto; display:grid; grid-template-columns: repeat(3, 1fr); gap:18px; }
+    .card { background:white; border:2px solid #A5D6A7; padding:14px; border-radius:12px; box-shadow:0 6px 14px rgba(0,0,0,0.06); }
+    .card h3 { margin:0 0 6px; color:#1B5E20; }
+    .small { font-size:0.9rem; color:#666; }
+    .full-width { grid-column: 1 / -1; }
+    table { width:100%; border-collapse:collapse; margin-top:8px; }
+    th, td { padding:8px; border-bottom:1px solid #eee; text-align:left; font-size:0.9rem; }
+    .counts { display:flex; gap:8px; flex-wrap:wrap; }
+    .count-item { flex:1; min-width:140px; background:#E8F5E9; border-radius:10px; padding:12px; text-align:center; }
+    .count-number { font-size:1.6rem; color:#2E7D32; font-weight:700; }
+    .count-label { font-size:0.9rem; color:#2E7D32; }
+    .top-actions { display:flex; gap:8px; align-items:center; margin-bottom:12px; }
+    .top-actions a.btn { padding:8px 12px; border-radius:8px; background:#1976D2; color:#fff; text-decoration:none; }
+    @media (max-width:900px){ .dashboard-grid{ grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <header class="menu-header">
+    <div class="header-content">
+      <img src="{{ url_for('static', filename='img/logo_cecytem.png') }}" class="menu-logo" alt="CECYTEM">
+      <h1>Dashboard - Resumen Institucional</h1>
+      <p class="small">Vista rápida de los datos principales</p>
+      <a href="{{ url_for('menu') }}" class="btn-regresar">⬅ Volver al Menú</a>
+    </div>
+  </header>
+
+  <main style="padding:20px;">
+    <div class="top-actions" style="max-width:1200px;margin:0 auto;">
+      <!-- Show the "Mis materias" button for students -->
+      {% if session.get('role') == 'student' %}
+        <a class="btn" href="{{ url_for('materias_alumno') }}">Mis materias</a>
+      {% endif %}
+      <!-- Always-available quick links -->
+      <a class="btn" href="{{ url_for('mensajes_route') }}">Mensajes</a>
+      <a class="btn" href="{{ url_for('recursos_route') }}">Recursos</a>
+      <a class="btn" href="{{ url_for('chat') }}">Chat</a>
+    </div>
+
+    <div class="dashboard-grid">
+      <!-- Resumen numérico -->
+      <div class="card full-width">
+        <h3>Resumen general</h3>
+        <div class="counts" id="counts">
+          <div class="count-item">
+            <div class="count-number" id="c_alumnos">{{ stats.count_alumnos }}</div>
+            <div class="count-label">Alumnos</div>
+          </div>
+          <div class="count-item">
+            <div class="count-number" id="c_docentes">{{ stats.count_docentes }}</div>
+            <div class="count-label">Docentes</div>
+          </div>
+          <div class="count-item">
+            <div class="count-number" id="c_orientadores">{{ stats.count_orientadores }}</div>
+            <div class="count-label">Orientadores</div>
+          </div>
+          <div class="count-item">
+            <div class="count-number" id="c_directivos">{{ stats.count_directivos }}</div>
+            <div class="count-label">Directivos</div>
+          </div>
+          <div class="count-item">
+            <div class="count-number" id="c_materias">{{ stats.count_materias }}</div>
+            <div class="count-label">Materias</div>
+          </div>
+          <div class="count-item">
+            <div class="count-number" id="c_recursos">{{ stats.count_recursos }}</div>
+            <div class="count-label">Recursos</div>
+          </div>
+          <div class="count-item">
+            <div class="count-number" id="c_usuarios">{{ stats.count_usuarios }}</div>
+            <div class="count-label">Usuarios</div>
+          </div>
+          <div class="count-item">
+            <div class="count-number" id="c_mensajes">{{ stats.count_mensajes }}</div>
+            <div class="count-label">Mensajes</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gráfica de barras -->
+      <div class="card">
+        <h3>Comparativo por entidad</h3>
+        <canvas id="barChart" height="220"></canvas>
+      </div>
+
+      <!-- Tabla: últimos alumnos -->
+      <div class="card">
+        <h3>Últimos alumnos</h3>
+        <table>
+          <thead><tr><th>No.Control</th><th>Nombre</th><th>Grupo</th><th>Fecha</th></tr></thead>
+          <tbody id="tb_alumnos">
+            {% for a in stats.recent.alumnos %}
+            <tr>
+              <td>{{ a.num_control }}</td>
+              <td>{{ a.nombres }} {{ a.apellido_p }}</td>
+              <td>{{ a.grupo }}</td>
+              <td>{{ a.creado_en }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4">Sin registros</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Tabla: últimos recursos -->
+      <div class="card">
+        <h3>Últimos recursos</h3>
+        <table>
+          <thead><tr><th>Nombre</th><th>Tipo</th><th>Materia</th><th>Fecha</th></tr></thead>
+          <tbody id="tb_recursos">
+            {% for r in stats.recent.recursos %}
+            <tr>
+              <td>{{ r.nombre }}</td>
+              <td>{{ r.tipo_documento }}</td>
+              <td>{{ r.materia or 'General' }}</td>
+              <td>{{ r.created_at }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4">Sin registros</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Tabla: últimos docentes -->
+      <div class="card">
+        <h3>Últimos docentes</h3>
+        <table>
+          <thead><tr><th>Num.Emp</th><th>Nombre</th><th>Asignatura</th></tr></thead>
+          <tbody id="tb_docentes">
+            {% for d in stats.recent.docentes %}
+            <tr>
+              <td>{{ d.num_emp }}</td>
+              <td>{{ d.nombres }} {{ d.apellidos }}</td>
+              <td>{{ d.asignatura }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="3">Sin registros</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Tabla: últimos orientadores -->
+      <div class="card">
+        <h3>Últimos orientadores</h3>
+        <table>
+          <thead><tr><th>Num.Emp</th><th>Nombre</th><th>Turno</th></tr></thead>
+          <tbody id="tb_orientadores">
+            {% for o in stats.recent.orientadores %}
+            <tr>
+              <td>{{ o.num_emp }}</td>
+              <td>{{ o.nombres }} {{ o.apellidos }}</td>
+              <td>{{ o.turno }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="3">Sin registros</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    // Datos iniciales pasados desde el servidor
+    const initialStats = {
+      alumnos: {{ stats.count_alumnos|default(0) }},
+      docentes: {{ stats.count_docentes|default(0) }},
+      orientadores: {{ stats.count_orientadores|default(0) }},
+      directivos: {{ stats.count_directivos|default(0) }},
+      materias: {{ stats.count_materias|default(0) }},
+      recursos: {{ stats.count_recursos|default(0) }},
+      usuarios: {{ stats.count_usuarios|default(0) }},
+      mensajes: {{ stats.count_mensajes|default(0) }}
+    };
+
+    // Crear gráfica de barras
+    const ctx = document.getElementById('barChart').getContext('2d');
+    const barChart = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: ['Alumnos','Docentes','Orientadores','Directivos','Materias','Recursos','Usuarios','Mensajes'],
+        datasets: [{
+          label: 'Cantidad',
+          data: [
+            initialStats.alumnos, initialStats.docentes, initialStats.orientadores,
+            initialStats.directivos, initialStats.materias, initialStats.recursos,
+            initialStats.usuarios, initialStats.mensajes
+          ],
+          backgroundColor: ['#66BB6A','#42A5F5','#FFCA28','#8E24AA','#7E57C2','#26A69A','#9CCC65','#FF7043']
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { beginAtZero: true, ticks: { stepSize: 1 } }
+        }
+      }
+    });
+
+    // (Opcional) refrescar datos desde la API cada X segundos
+    async function refreshData(){
+      try{
+        const res = await fetch('/api/dashboard_data');
+        if(!res.ok) return;
+        const j = await res.json();
+        // actualizar números
+        document.getElementById('c_alumnos').innerText = j.count_alumnos;
+        document.getElementById('c_docentes').innerText = j.count_docentes;
+        document.getElementById('c_orientadores').innerText = j.count_orientadores;
+        document.getElementById('c_directivos').innerText = j.count_directivos;
+        document.getElementById('c_materias').innerText = j.count_materias;
+        document.getElementById('c_recursos').innerText = j.count_recursos;
+        document.getElementById('c_usuarios').innerText = j.count_usuarios;
+        document.getElementById('c_mensajes').innerText = j.count_mensajes;
+
+        // actualizar chart
+        barChart.data.datasets[0].data = [
+          j.count_alumnos, j.count_docentes, j.count_orientadores,
+          j.count_directivos, j.count_materias, j.count_recursos,
+          j.count_usuarios, j.count_mensajes
+        ];
+        barChart.update();
+
+        // actualizar tablas (simple reemplazo)
+        function fillTable(id, rows, cols){
+          const tb = document.getElementById(id);
+          if(!tb) return;
+          tb.innerHTML = '';
+          if(!rows || rows.length === 0){
+            const tr = document.createElement('tr');
+            tr.innerHTML = '<td colspan="'+cols+'">Sin registros</td>';
+            tb.appendChild(tr);
+            return;
+          }
+          rows.forEach(r=>{
+            const tr = document.createElement('tr');
+            // build depending on table id
+            if(id==='tb_alumnos'){
+              tr.innerHTML = `<td>${r.num_control || r.no_control || ''}</td>
+                              <td>${(r.nombres||r.nombre||'') + ' ' + (r.apellido_p||'')}</td>
+                              <td>${r.grupo||''}</td>
+                              <td>${r.creado_en||r.created_at||''}</td>`;
+            } else if(id==='tb_recursos'){
+              tr.innerHTML = `<td>${r.nombre||''}</td>
+                              <td>${r.tipo_documento||r.tipo||''}</td>
+                              <td>${r.materia||''}</td>
+                              <td>${r.created_at||r.fecha_subida||''}</td>`;
+            } else if(id==='tb_docentes'){
+              tr.innerHTML = `<td>${r.num_emp||''}</td>
+                              <td>${(r.nombres||r.nombre||'') + ' ' + (r.apellidos||'')}</td>
+                              <td>${r.asignatura||r.especialidad||''}</td>`;
+            } else if(id==='tb_orientadores'){
+              tr.innerHTML = `<td>${r.num_emp||''}</td>
+                              <td>${(r.nombres||r.nombre||'') + ' ' + (r.apellidos||'')}</td>
+                              <td>${r.turno||''}</td>`;
+            }
+            tb.appendChild(tr);
+          });
+        }
+
+        fillTable('tb_alumnos', j.recent.alumnos, 4);
+        fillTable('tb_recursos', j.recent.recursos, 4);
+        fillTable('tb_docentes', j.recent.docentes, 3);
+        fillTable('tb_orientadores', j.recent.orientadores, 3);
+
+      }catch(e){
+        console.log('Error refreshData', e);
+      }
+    }
+
+    // refrescar cada 60s
+    setInterval(refreshData, 60000);
+  </script>
+</body>
+</html>

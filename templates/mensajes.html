@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Chat - Mensajes</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/cecytem.css') }}">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <style>
+    body { font-family: Arial, Helvetica, sans-serif; background:#f6f7fb; margin:0; padding:0; }
+    .container { max-width:980px; margin:18px auto; padding:16px; }
+    .header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; }
+    .header h1 { margin:0; font-size:1.2rem; }
+    .controls { display:flex; gap:8px; align-items:center; }
+    .messages { background:#fff; border-radius:8px; padding:12px; min-height:360px; max-height:62vh; overflow:auto; box-shadow:0 1px 4px rgba(0,0,0,0.06); }
+    .msg { padding:8px 10px; margin-bottom:8px; border-radius:6px; background:#f1f8ff; }
+    .msg .who { font-weight:600; color:#1565c0; }
+    .msg .time { font-size:0.8rem; color:#666; margin-left:8px; }
+    .msg .text { margin-top:6px; white-space:pre-wrap; }
+    form.message-form { margin-top:12px; display:flex; gap:8px; align-items:flex-end; }
+    textarea[name="mensaje"] { flex:1; min-height:60px; padding:8px; border-radius:6px; border:1px solid #ddd; resize:vertical; }
+    .btn { background:#1976D2; color:#fff; border:none; padding:10px 14px; border-radius:6px; cursor:pointer; }
+    .btn.secondary { background:#eee; color:#333; }
+    .small { font-size:0.85rem; color:#666; }
+    .filter { display:flex; gap:8px; align-items:center; }
+    @media (max-width:600px){ .header { flex-direction:column; align-items:flex-start } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Chat general</h1>
+      <div class="controls">
+        <div class="filter">
+          {% if materia %}
+            <div class="small">Mostrando mensajes de: <strong>{{ materia }}</strong></div>
+            <a href="{{ url_for('mensajes') }}" class="btn secondary" style="padding:6px 10px;">Mostrar todo</a>
+          {% else %}
+            <div class="small">Mostrando mensajes generales</div>
+          {% endif %}
+        </div>
+
+        <a href="{{ url_for('menu') }}" class="btn secondary" style="text-decoration:none;">Volver al menú</a>
+        <a href="{{ url_for('chat_privado', receptor_id= session.get('user_id') or 0) }}" class="btn" style="text-decoration:none;">Abrir chat privado</a>
+      </div>
+    </div>
+
+    <div class="messages" id="messages">
+      {% if mensajes %}
+        {% for m in mensajes %}
+          <div class="msg">
+            <div>
+              <span class="who">{{ m.quien }}</span>
+              {% if m.materia %}
+                <span class="small"> · {{ m.materia }}</span>
+              {% endif %}
+              <span class="time">{{ (m.created_at or m.created_at)|default('') }}</span>
+            </div>
+            <div class="text">{{ m.mensaje | e }}</div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <p class="small">No hay mensajes aún.</p>
+      {% endif %}
+    </div>
+
+    <form class="message-form" method="POST" action="{{ url_for('mensajes_route') }}">
+      <input type="hidden" name="materia" value="{{ materia or '' }}">
+      <textarea name="mensaje" placeholder="Escribe tu mensaje aquí..." required></textarea>
+      <button type="submit" class="btn">Enviar</button>
+    </form>
+
+    <div class="small" style="margin-top:10px;">
+      Actualiza automáticamente cada 8 segundos. Para ver mensajes nuevos sin esperar, pulsa F5.
+    </div>
+  </div>
+
+  <script>
+    // Auto-refresh messages container by reloading the page every 8 seconds.
+    // This is simple and reliable; can be replaced by AJAX if desired.
+    setInterval(function(){
+      // only reload if user is at top or bottom to avoid interrupting typing
+      if (!document.querySelector('textarea[name="mensaje"]').matches(':focus')) {
+        window.location.reload();
+      }
+    }, 8000);
+
+    // Scroll messages to bottom for better UX (if messages are shown newest last)
+    (function scrollToBottom(){
+      var m = document.getElementById('messages');
+      if (m) m.scrollTop = m.scrollHeight;
+    })();
+  </script>
+</body>
+</html>

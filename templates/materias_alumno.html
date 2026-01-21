@@ -1,0 +1,32 @@
+```html
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Mis materias</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/cecytem.css') }}">
+  <style>
+    .subjects { max-width:900px;margin:30px auto; display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; }
+    .card { background:#fff;padding:14px;border-radius:8px;border:1px solid #eee; text-align:center; }
+    .btn { padding:8px 12px; border-radius:6px; display:inline-block; text-decoration:none; background:#1976D2; color:#fff; }
+  </style>
+</head>
+<body>
+  <div style="max-width:980px;margin:20px auto;">
+    <h2>Mis materias</h2>
+    <p>Bienvenido {{ session.get('display_name') }} — pulsa una materia para ver recursos y chat</p>
+    <div class="subjects">
+      {% for s in subjects %}
+      <div class="card">
+        <h3>{{ s }}</h3>
+        <a class="btn" href="{{ url_for('materia_subject', slug=s|replace(' ', '-') ) }}">Entrar a {{ s }}</a>
+      </div>
+      {% endfor %}
+    </div>
+    <div style="margin-top:16px;">
+      <a href="{{ url_for('dashboard') }}">Volver al dashboard</a>
+    </div>
+  </div>
+</body>
+</html>
+```

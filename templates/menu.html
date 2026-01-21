@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Menú Principal - CECYTEM</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/cecytem.css') }}">
+</head>
+<body>
+  <header class="menu-header">
+    <div class="header-content">
+      <img src="{{ url_for('static', filename='img/logo_cecytem.png') }}" alt="Logo CECYTEM" class="menu-logo">
+      <div>
+        <h1>Plataforma Institucional CECYTEM</h1>
+        <p>Selecciona una de las siguientes secciones para continuar</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="menu-container">
+    <div class="menu-grid">
+      <a href="/docente" class="menu-item">
+        <img src="{{ url_for('static', filename='img/profesor.png') }}" alt="Docente">
+        <h2>Profesores</h2>
+      </a>
+      <a href="/alumno" class="menu-item">
+        <img src="{{ url_for('static', filename='img/alumno.jpg') }}" alt="Alumno">
+        <h2>Alumnos</h2>
+      </a>
+      <a href="/orientador" class="menu-item">
+        <img src="{{ url_for('static', filename='img/orientador.jpg') }}" alt="Orientador">
+        <h2>Orientadores</h2>
+      </a>
+      <a href="/directivo" class="menu-item">
+        <img src="{{ url_for('static', filename='img/directivo.webp') }}" alt="Directivo">
+        <h2>Directivos</h2>
+      </a>
+      <a href="/materia" class="menu-item">
+        <img src="{{ url_for('static', filename='img/materia.jpg') }}" alt="Materia">
+        <h2>Materia</h2>
+      </a>
+      <a href="/recursos" class="menu-item">
+        <img src="{{ url_for('static', filename='img/recursos.jpg') }}" alt="Recursos">
+        <h2>Recursos</h2>
+      </a>
+      <a href="/chat" class="menu-item">
+        <img src="{{ url_for('static', filename='img/chat.webp') }}" alt="Chat">
+        <h2>Chat</h2>
+      </a>
+      <a href="/crear_cuenta" class="menu-item">
+        <img src="{{ url_for('static', filename='img/crear_cuenta.jpg') }}" alt="Crear Cuenta">
+        <h2>Crear Cuenta</h2>
+      <a href="{{ url_for('chat_privado', receptor_id=2) }}" 
+   style="position:fixed;bottom:20px;right:20px;
+          background:#4CAF50;color:white;padding:10px 20px;
+          border-radius:50px;text-decoration:none;">
+  💬 Chat
+</a>
+        <p><a href=/login class="link">cerrar sesion</a></p>
+        <a href="{{ url_for('dashboard') }}" class="btn-regresar">⬅ Ir Dashboard</a>
+
+      </a>
+    </div>
+  </main>
+
+  <footer class="menu-footer">
+    <p>© 2025 Colegio de Estudios Científicos y Tecnológicos del Estado de México</p>
+  </footer>
+  <script>
+        let tiempoInactivo;
+
+        function reiniciarTiempo() {
+            clearTimeout(tiempoInactivo);
+            tiempoInactivo = setTimeout(() => {
+                alert("Sesión cerrada por inactividad.");
+                window.location.href = "/";
+            }, 180000); 
+        }
+
+        window.onload = reiniciarTiempo;
+        document.onmousemove = reiniciarTiempo;
+        document.onkeypress = reiniciarTiempo;
+        document.onclick = reiniciarTiempo;
+        document.onscroll = reiniciarTiempo;
+    </script>
+</body>
+</html>

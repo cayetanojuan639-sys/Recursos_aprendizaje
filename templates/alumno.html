@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Alumnos - Gestión</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/cecytem.css') }}">
+  <style>
+    .mic-btn { cursor:pointer; border:none; background:transparent; font-size:1.05rem; margin-left:6px; }
+    .mic-active { color:#d32f2f; }
+    .mic-inline { display:inline-flex; align-items:center; gap:6px; }
+  </style>
+</head>
+<body>
+
+  <header class="menu-header">
+    <div class="header-content">
+      <img src="{{ url_for('static', filename='img/alumno.jpg') }}" alt="alumno" class="form-logo">
+      <h1>Gestión de Alumnos</h1>
+      <p>Registro, búsqueda y edición de alumnos</p>
+    </div>
+  </header>
+
+  <main class="form-container">
+    <div class="form-card">
+
+      <!-- Mensajes flash -->
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, msg in messages %}
+            <div class="flash-message" style="color:
+              {% if category=='success' %}green{% elif category=='danger' %}red{% else %}orange{% endif %};">
+              {{ msg }}
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <!-- Si edit_obj existe -> formulario para editar, si no -> crear -->
+      {% if edit_obj %}
+        <h2>Editar Alumno</h2>
+        <form action="{{ url_for('editar_alumno', id=edit_obj['id']) }}" method="POST">
+      {% else %}
+        <h2>Registrar Alumno</h2>
+        <form action="{{ url_for('alumno') }}" method="POST">
+      {% endif %}
+
+        <label for="numero_control">Número de control</label>
+        <input type="text" id="numero_control" name="numero_control" value="{{ edit_obj['numero_control'] if edit_obj else '' }}" required>
+
+        <label for="curp">CURP</label>
+        <input type="text" id="curp" name="curp" maxlength="18" value="{{ edit_obj['curp'] if edit_obj else '' }}" required>
+
+        <label for="nombre">Nombre</label>
+        <div class="mic-inline">
+          <input type="text" id="nombre" name="nombre" value="{{ edit_obj['nombre'] if edit_obj else '' }}" required>
+          <button type="button" class="mic-btn" title="Usar micrófono para el nombre" onclick="startDictation('nombre')">🎤</button>
+        </div>
+
+        <label for="apellido_paterno">Apellido paterno</label>
+        <div class="mic-inline">
+          <input type="text" id="apellido_paterno" name="apellido_paterno" value="{{ edit_obj['apellido_paterno'] if edit_obj else '' }}" required>
+          <button type="button" class="mic-btn" title="Usar micrófono para apellido paterno" onclick="startDictation('apellido_paterno')">🎤</button>
+        </div>
+
+        <label for="apellido_materno">Apellido materno</label>
+        <div class="mic-inline">
+          <input type="text" id="apellido_materno" name="apellido_materno" value="{{ edit_obj['apellido_materno'] if edit_obj else '' }}" required>
+          <button type="button" class="mic-btn" title="Usar micrófono para apellido materno" onclick="startDictation('apellido_materno')">🎤</button>
+        </div>
+
+        <label for="turno">Turno</label>
+        <select id="turno" name="turno" required>
+          <option value="">--Selecciona--</option>
+          <option value="1" {% if edit_obj and edit_obj['turno'] == '1' %}selected{% endif %}>Matutino</option>
+          <option value="2" {% if edit_obj and edit_obj['turno'] == '2' %}selected{% endif %}>Vespertino</option>
+        </select>
+
+        <label for="grupo">Grupo</label>
+        <input type="text" id="grupo" name="grupo" value="{{ edit_obj['grupo'] if edit_obj else '' }}" required>
+
+        <label for="semestre">Semestre</label>
+        <input type="text" id="semestre" name="semestre" value="{{ edit_obj['semestre'] if edit_obj else '' }}" required>
+
+        <button type="submit" class="btn-guardar">{% if edit_obj %}Actualizar{% else %}Guardar{% endif %}</button>
+      </form>
+
+      {% if edit_obj %}
+        <a href="{{ url_for('alumno') }}" class="btn-regresar">Cancelar edición</a>
+      {% endif %}
+
+    </div>
+  </main>
+
+  <!-- Buscador y listado -->
+  <section class="listado">
+    <div style="max-width:900px;margin:0 auto;">
+      <form method="GET" action="{{ url_for('alumno') }}" style="margin-bottom:15px; display:flex; gap:8px; justify-content:center;">
+        <div style="display:flex; align-items:center; gap:6px; width:60%;">
+          <input id="buscar_alumnos" type="text" name="q" placeholder="Buscar por nombre..." value="{{ request.args.get('q','') }}" style="padding:8px; border-radius:6px; border:1px solid #A5D6A7; width:100%">
+          <button type="button" class="mic-btn" title="Buscar por voz" onclick="startDictation('buscar_alumnos')">🎤</button>
+        </div>
+        <button type="submit" class="btn-guardar" style="width:auto; padding:8px 16px;">Buscar</button>
+      </form>
+
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>No. Control</th>
+            <th>CURP</th>
+            <th>Nombre</th>
+            <th>Apellido P.</th>
+            <th>Apellido M.</th>
+            <th>Turno</th>
+            <th>Grupo</th>
+            <th>Semestre</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in items %}
+            <tr>
+              <td>{{ a['id'] }}</td>
+              <td>{{ a['numero_control'] }}</td>
+              <td>{{ a['curp'] }}</td>
+              <td>{{ a['nombre'] }}</td>
+              <td>{{ a['apellido_paterno'] }}</td>
+              <td>{{ a['apellido_materno'] }}</td>
+              <td>
+                {% if a['turno'] == '1' or a['turno'] == 1 %}
+                  Matutino
+                {% elif a['turno'] == '2' or a['turno'] == 2 %}
+                  Vespertino
+                {% else %}
+                  {{ a['turno'] }}
+                {% endif %}
+              </td>
+              <td>{{ a['grupo'] }}</td>
+              <td>{{ a['semestre'] }}</td>
+              <td>
+                <a href="{{ url_for('editar_alumno', id=a['id']) }}" style="margin-right:6px;">Editar</a>
+                <a href="{{ url_for('eliminar_alumno', id=a['id']) }}" onclick="return confirm('¿Eliminar este alumno?');" style="color:#b00020;">Eliminar</a>
+              </td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="10">No hay alumnos registrados.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+<script>
+/* Simple Web Speech API dictation helper.
+   - startDictation(fieldId): fills the input with the recognized text (appends).
+   - Checks for browser support.
+*/
+function startDictation(fieldId){
+  var input = document.getElementById(fieldId);
+  if(!input){
+    alert('Campo no encontrado');
+    return;
+  }
+  if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+    alert('Reconocimiento de voz no soportado en este navegador.');
+    return;
+  }
+  var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var recognition = new SpeechRecognition();
+  recognition.lang = 'es-MX';
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+  // visual feedback
+  input.classList.add('mic-active');
+  recognition.onresult = function(event) {
+    var text = event.results[0][0].transcript;
+    // append with space if existing content
+    input.value = (input.value ? input.value + ' ' : '') + text;
+    input.focus();
+  };
+  recognition.onerror = function(event) {
+    console.log('Speech recognition error', event);
+  };
+  recognition.onend = function(){
+    input.classList.remove('mic-active');
+  };
+  recognition.start();
+}
+</script>
+</body>
+</html>

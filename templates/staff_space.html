@@ -1,0 +1,63 @@
+```html
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Espacio del personal</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/cecytem.css') }}">
+  <style>
+    .container { max-width:1000px;margin:20px auto; }
+    .rec { padding:8px;border-bottom:1px solid #f0f0f0; }
+    .btn { padding:6px 10px; background:#1976D2;color:#fff;border-radius:6px;text-decoration:none;display:inline-block; }
+    .mic { cursor:pointer; margin-left:6px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Espacio del personal</h2>
+    <p>Bienvenido, {{ session.get('display_name') }}. Aquí pueden subir y descargar archivos de uso general del personal.</p>
+
+    <form method="post" enctype="multipart/form-data">
+      <label>Nombre del archivo</label><br>
+      <input type="text" name="nombre" required>
+      <button type="button" class="mic" onclick="startDictation('nombre')">🎤</button><br><br>
+      <label>Archivo</label><br>
+      <input type="file" name="archivo" required><br><br>
+      <button class="btn" type="submit">Subir</button>
+    </form>
+
+    <hr>
+    <h3>Archivos disponibles</h3>
+    {% if recursos %}
+      {% for r in recursos %}
+        <div class="rec">
+          <strong>{{ r.nombre }}</strong> &nbsp; <small>subido por {{ r.docente }} | {{ r.created_at }}</small>
+          <div style="margin-top:6px;">
+            <a class="btn" href="{{ url_for('descargar_recurso', id=r.id) }}">Descargar</a>
+          </div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <p>No hay archivos.</p>
+    {% endif %}
+  </div>
+
+<script>
+function startDictation(fieldName){
+  var input = document.getElementsByName(fieldName)[0];
+  if(!window.webkitSpeechRecognition && !window.SpeechRecognition){ alert('Reconocimiento no soportado en este navegador'); return; }
+  var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var recognition = new SpeechRecognition();
+  recognition.lang = 'es-MX';
+  recognition.interimResults = false;
+  recognition.onresult = function(e){
+    input.value = (input.value ? input.value + ' ' : '') + e.results[0][0].transcript;
+    recognition.stop();
+  };
+  recognition.onerror = function(e){ recognition.stop(); };
+  recognition.start();
+}
+</script>
+</body>
+</html>
+```

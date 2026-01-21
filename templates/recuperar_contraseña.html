@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Recuperar Contraseña - CECYTEM</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/cecytem.css') }}">
+</head>
+<body>
+  <header class="form-header">
+    <img src="{{ url_for('static', filename='img/logo_cecytem.png') }}" alt="Logo CECYTEM" class="form-logo">
+    <h1>Recuperar Contraseña</h1>
+    <p style="margin:6px 0 0; color:#E8F5E9;">Ingresa tu correo para mostrar tu usuario y contraseña</p>
+  </header>
+
+  <main class="form-container">
+    <div class="form-card">
+      <img src="{{ url_for('static', filename='img/crear_cuenta.png') }}" alt="Recuperar contraseña" class="form-image">
+
+      <form action="{{ url_for('recuperar_contraseña') }}" method="post" autocomplete="off">
+        <label for="correo">Correo electrónico registrado</label>
+        <input type="email" id="correo" name="correo" placeholder="correo@ejemplo.com" required>
+
+        <button type="submit" class="btn-guardar">Recuperar Cuenta</button>
+      </form>
+
+      {% if usuario and contrasena %}
+        <div class="resultado-recuperacion">
+          <h3>Datos de tu cuenta:</h3>
+          <p><strong>Usuario:</strong> {{ usuario }}</p>
+          <p><strong>Contraseña:</strong> {{ contrasena }}</p>
+        </div>
+      {% elif mensaje %}
+        <div class="flash-message">{{ mensaje }}</div>
+      {% endif %}
+
+      <a href="{{ url_for('login') }}" class="btn-regresar">⬅ Volver al Inicio de Sesión</a>
+    </div>
+  </main>
+</body>
+</html>
